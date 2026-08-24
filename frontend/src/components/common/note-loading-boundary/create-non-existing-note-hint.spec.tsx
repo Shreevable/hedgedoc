@@ -121,6 +121,31 @@ describe('create non existing note hint', () => {
     expect(view.container).toMatchSnapshot()
   })
 
+  it('only creates the note once when the button is clicked twice quickly', async () => {
+    mockCreateNoteWithPrimaryAlias()
+    const onNoteCreatedCallback = jest.fn()
+    render(
+      <CreateNonExistingNoteHint
+        noteId={mockedNoteId}
+        onNoteCreated={onNoteCreatedCallback}></CreateNonExistingNoteHint>
+    )
+    const button = await screen.findByTestId('createNoteButton')
+    expect(button).not.toBeDisabled()
+    await act<void>(() => {
+      button.click()
+      button.click()
+    })
+    await waitFor(async () => {
+      expect(await screen.findByTestId('loadingMessage')).toBeInTheDocument()
+    })
+    await waitFor(async () => {
+      expect(await screen.findByTestId('noteCreated')).toBeInTheDocument()
+    })
+    await waitForOtherPromisesToFinish()
+    expect(createNoteWithPrimaryAliasModule.createNoteWithPrimaryAlias).toHaveBeenCalledTimes(1)
+    expect(onNoteCreatedCallback).toHaveBeenCalledTimes(1)
+  })
+
   it('shows success message when the note has been created', async () => {
     mockCreateNoteWithPrimaryAlias()
     const onNoteCreatedCallback = jest.fn()
