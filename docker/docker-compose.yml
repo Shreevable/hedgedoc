@@ -4,14 +4,17 @@
 services:
   backend:
     image: ghcr.io/hedgedoc/hedgedoc/backend:develop
+    platform: linux/amd64
     volumes:
       - ./.env:/usr/src/app/backend/.env
       - hedgedoc_uploads:/usr/src/app/backend/uploads
 
   frontend:
     image: ghcr.io/hedgedoc/hedgedoc/frontend:develop
+    platform: linux/amd64
     environment:
       HD_BASE_URL: "${HD_BASE_URL}"
+      HD_INTERNAL_API_URL: "http://backend:3000"
 
   db:
     image: postgres:15

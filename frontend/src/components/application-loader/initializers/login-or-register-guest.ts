@@ -31,9 +31,10 @@ export const loginOrRegisterGuest = async (ignoreSavedUuid?: boolean): Promise<v
   if (guestUuid === null) {
     const { uuid } = await registerGuest()
     window.localStorage.setItem('guestUuid', uuid)
+    await fetchAndSetUser()
     return
   }
-  logInGuest(guestUuid)
+  return logInGuest(guestUuid)
     .then(fetchAndSetUser)
     .catch((error: unknown) => {
       if (error instanceof RateLimitError) {
