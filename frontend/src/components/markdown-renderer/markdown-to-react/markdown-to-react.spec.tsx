@@ -54,6 +54,18 @@ describe('markdown to react', () => {
     expect(view.container).toMatchSnapshot()
   })
 
+  it('keeps text after a block-level <br> on its own lines', () => {
+    const view = render(
+      <MarkdownToReact
+        markdownContentLines={['Meow1', '', '<br>', 'Meow2', 'Meow3', 'Meow4']}
+        allowHtml={true}
+        newlinesAreBreaks={true}
+        markdownRenderExtensions={[]}
+      />
+    )
+    expect(view.container.innerHTML).toBe('<p>Meow1</p>\n<br>\nMeow2<br>\nMeow3<br>\nMeow4')
+  })
+
   it('will use markdown render extensions', () => {
     const doAfterCallback = jest.fn()
 
