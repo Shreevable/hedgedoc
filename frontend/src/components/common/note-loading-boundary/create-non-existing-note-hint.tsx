@@ -8,7 +8,7 @@ import { useIsLoggedIn } from '../../../hooks/common/use-is-logged-in'
 import { testId } from '../../../utils/test-id'
 import { UiIcon } from '../icons/ui-icon'
 import { useFrontendConfig } from '../frontend-config-context/use-frontend-config'
-import React, { useCallback, useEffect } from 'react'
+import React, { useCallback, useEffect, useRef } from 'react'
 import { Alert, Button } from 'react-bootstrap'
 import {
   ArrowRepeat as IconArrowRepeat,
@@ -36,13 +36,26 @@ export const CreateNonExistingNoteHint: React.FC<CreateNonExistingNoteHintProps>
   const guestAccessLevel = useFrontendConfig().guestAccess
   const isLoggedIn = useIsLoggedIn()
 
+  // Guards against a double POST from a rapid double click: unlike returnState.loading below,
+  // this updates synchronously, so it also catches a second click fired before React re-renders.
+  const isCreatingRef = useRef(false)
+
   const [returnState, createNote] = useAsyncFn(async () => {
-    if (noteId !== undefined) {
+    if (noteId === undefined) {
+      return
+    }
+    try {
       return await createNoteWithPrimaryAlias('', noteId)
+    } finally {
+      isCreatingRef.current = false
     }
   }, [noteId])
 
   const onClickHandler = useCallback(() => {
+    if (isCreatingRef.current) {
+      return
+    }
+    isCreatingRef.current = true
     void createNote()
   }, [createNote])
 
@@ -87,6 +100,7 @@ export const CreateNonExistingNoteHint: React.FC<CreateNonExistingNoteHintProps>
             variant='primary'
             className='mx-2'
             onClick={onClickHandler}
+            disabled={returnState.loading}
             {...testId('createNoteButton')}>
             {returnState.loading && <UiIcon icon={IconArrowRepeat} className={'me-2'} spin={true} />}
             <Trans i18nKey={'noteLoadingBoundary.createNote.create'} />
