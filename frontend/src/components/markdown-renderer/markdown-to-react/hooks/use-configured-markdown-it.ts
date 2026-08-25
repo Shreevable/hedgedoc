@@ -27,6 +27,14 @@ export const useConfiguredMarkdownIt = (
       langPrefix: '',
       typographer: true
     })
+    if (newlinesAreBreaks) {
+      // HTML blocks (e.g. a lone `<br>` on its own line) are emitted verbatim by markdown-it and
+      // never pass through the inline renderer, so the `breaks` option never applies to their content.
+      // Re-apply it here for plain-text line breaks, but leave newlines next to a tag boundary alone
+      // so multi-line raw HTML (e.g. `<div>\n<p>...\n</div>`) isn't broken.
+      newMarkdownIt.renderer.rules.html_block = (tokens, index) =>
+        tokens[index].content.replace(/(?<!>)\n(?!<)/g, '<br>\n')
+    }
     extensions.forEach((extension) => newMarkdownIt.use((markdownIt) => extension.configureMarkdownIt(markdownIt)))
     extensions.forEach((extension) => newMarkdownIt.use((markdownIt) => extension.configureMarkdownItPost(markdownIt)))
     return newMarkdownIt
